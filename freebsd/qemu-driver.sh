@@ -24,7 +24,8 @@
 #
 # Usage: qemu-driver.sh <disk> <seed-dir> <mfsbsd-iso> [guest-script]
 # (default guest script: build-in-guest.sh, as the seed names it).
-# Requires qemu-system-x86_64, xorriso and python3.
+# Requires qemu-system-x86_64, xorriso and python3. QEMU_GUEST_TIMEOUT is how
+# many seconds the guest script may run (default 2400).
 set -eu
 
 IMG_PATH="$1"
@@ -130,7 +131,7 @@ type_line "mkdir -p /fnas-seed && mount -t cd9660 /dev/iso9660/FNASSEED /fnas-se
 
 log "Waiting for guest to power off ($GUEST_SCRIPT's completion signal)"
 i=0
-timeout=2400
+timeout="${QEMU_GUEST_TIMEOUT:-2400}"
 while kill -0 "$QEMU_PID" 2>/dev/null; do
     if [ "$i" -ge "$timeout" ]; then
         log "TIMEOUT after ${timeout}s waiting for guest poweroff"
