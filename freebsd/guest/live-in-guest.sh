@@ -168,6 +168,7 @@ ln -s /tmp/resolv.conf "$ROOT/etc/resolv.conf"
 # a serial line can install too.
 cat > "$ROOT/boot/loader.conf" <<EOF
 zfs_load="YES"
+if_rge_load="YES"
 autoboot_delay="5"
 boot_multicons="YES"
 console="vidconsole,comconsole"
