@@ -61,8 +61,12 @@ release_id() {
 ensure_release() {
     id=$(release_id || true)
     [ -n "$id" ] && { echo "$id"; return; }
-    body=$(jq -n --arg tag "$RELEASE_TAG" --arg name "$RELEASE_NAME" '{
-        tag_name: $tag, name: $name, prerelease: true,
+    case "$RELEASE_NAME" in
+        *"(v0."*|*"(dev)") prerelease=true ;;
+        *) prerelease=false ;;
+    esac
+    body=$(jq -n --arg tag "$RELEASE_TAG" --arg name "$RELEASE_NAME" --argjson prerelease "$prerelease" '{
+        tag_name: $tag, name: $name, prerelease: $prerelease,
         body: "FreedomNAS disk images and live ISO.\n\nEach file has a `.sha256` next to it. `.img.zst` images are written to a disk with Raspberry Pi Imager or Rufus 4.7+, which read `.zst` directly, or `zstd -dc <image>.img.zst | sudo dd of=/dev/sdX bs=4M status=progress`; balenaEtcher needs the image decompressed first (`zstd -d`). A file split in `.part-aa`, `.part-ab`, ... is joined first: `cat <file>.part-* > <file>`."
     }')
     # Another job of the same run may create it between our GET and POST:
